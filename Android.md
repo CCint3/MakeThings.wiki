@@ -110,7 +110,7 @@ start adbd
 
 android的Log.d系列日志是写在/dev/log_xxx文件中的；而/dev是挂载在tmpfs文件系统上，所以重启之后日志就消失了。参考：`system/core/liblog/logd_write.c`和`system/core/liblog/logd_write_kern.c`
 
-![logd_write](img/android/1567081826.png)
+![logd_write](images/android/1567081826.png)
 
 ```bash
 # adb shell su -c mount | grep /dev
