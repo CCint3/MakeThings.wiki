@@ -24,8 +24,10 @@ def pkcs5_padding(data: bytes, block_size: int):
 ```python
 def zero_padding(data: bytes, block_size: int):
     padding = block_size - len(data) % block_size
-    return data + ('\x00' * (padding - 1)).encode() + chr(padding).encode()
+    return data + b'\x00' * (padding - 1) + chr(padding).encode()
 ```
 
 ## DES
+
+## RSA
 
