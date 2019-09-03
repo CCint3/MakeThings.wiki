@@ -106,6 +106,35 @@ start adbd
 
 
 
+## 调试启动APK
+
+```bat
+:: Example:
+::   run_dbg.bat org.github.testsignal .MainActivity
+@ECHO OFF
+CALL :DeQuote %1
+SET PACKAGE_NAME=%return%
+
+CALL :DeQuote %2
+SET ACTIVITY_NAME=%return%
+
+adb shell am start -D %PACKAGE_NAME%/%ACTIVITY_NAME%
+adb shell ps | FINDSTR %PACKAGE_NAME%
+ECHO please input process id:
+SET /P PID=
+adb forward tcp:12346 jdwp:%PID%
+jdb -connect com.sun.jdi.SocketAttach:port=12346
+
+PAUSE
+GOTO :EOF
+
+:DeQuote
+  SET return=%~1
+  GOTO :EOF
+```
+
+
+
 ## logcat
 
 android的Log.d系列日志是写在/dev/log_xxx文件中的；而/dev是挂载在tmpfs文件系统上，所以重启之后日志就消失了。参考：`system/core/liblog/logd_write.c`和`system/core/liblog/logd_write_kern.c`
@@ -188,3 +217,15 @@ const nativeHook_TestNative = {
 };
 ```
 
+
+
+## Linux SDK
+
+- 安装`platforms`时需要注意引号
+
+  ```bash
+  root@github:/opt/android_sdk# ./tools/bin/sdkmanager --install "platforms;android-23"
+  [=======================================] 100% Unzipping... android-6.0/source.p
+  ```
+
+  

@@ -10,8 +10,6 @@ console.log(n);
 
 
 
-
-
 ## 获取 `Java` 基础数据类型的 `Class`
 
 在 `Java` 中，基础数据类型的 `Class` 与其包装类的 `TYPE` 字段等价；例如：

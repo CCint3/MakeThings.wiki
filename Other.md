@@ -75,33 +75,3 @@ openssl pkcs7 -in cert.RSA -inform DER -print_certs -out cert.pem
 ```
 
 
-
-## Batch
-
-### 调试启动APK
-
-```bat
-:: Example:
-::   run_dbg.bat org.github.testsignal .MainActivity
-@ECHO OFF
-CALL :DeQuote %1
-SET PACKAGE_NAME=%return%
-
-CALL :DeQuote %2
-SET ACTIVITY_NAME=%return%
-
-adb shell am start -D %PACKAGE_NAME%/%ACTIVITY_NAME%
-adb shell ps | findstr %PACKAGE_NAME%
-ECHO please input process id:
-SET /P PID=
-adb forward tcp:12346 jdwp:%PID%
-jdb -connect com.sun.jdi.SocketAttach:port=12346
-
-PAUSE
-GOTO :EOF
-
-:DeQuote
-  SET return=%~1
-  GOTO :EOF
-```
-
