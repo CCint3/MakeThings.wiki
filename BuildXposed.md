@@ -1,6 +1,5 @@
-[Build Xposed]: ./BuildXposed.md	"No Titile"
+
 [Build Xposed for Android-6.x Devices](./BuildXposed)
-编译`Xposed`
 
 ## 依赖项
 
