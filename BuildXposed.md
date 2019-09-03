@@ -1,4 +1,4 @@
-[Build Xposed for Android-6.x Devices](./BuildXposed) "Titile."
+[Build Xposed for Android-6.x Devices](./BuildXposed)
 
 ## 依赖项
 
