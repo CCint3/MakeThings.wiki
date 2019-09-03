@@ -72,7 +72,11 @@ cd /aosp/XposedTools
 1. clone `Xposed`
 
 ```bash
-cd /aosp/frameworks/base/cmds
+cd /aosp
+make clean
+rm -rf art
+git clone -b xposed-marshmallow https://github.com/rovo89/android_art.git art
+cd frameworks/base/cmds
 git clone https://github.com/rovo89/Xposed.git xposed
 ```
 

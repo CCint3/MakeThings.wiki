@@ -219,7 +219,7 @@ const nativeHook_TestNative = {
 
 
 
-## Linux SDK
+## Ubuntu 上使用 Android-SDK
 
 - 安装`platforms`时需要注意引号
 
