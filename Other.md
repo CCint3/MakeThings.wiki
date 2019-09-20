@@ -74,12 +74,18 @@
 openssl pkcs7 -in cert.RSA -inform DER -print_certs -out cert.pem
 ```
 
-## so export symbol
+## show so export symbol
 查看 so 的导出符号：
-`objdump -T <xxx.so>`
 
-`nm <xxx.so>`
+```bash
+objdump -T <xxx.so>
+or
+nm <xxx.so>
+```
 
 ## un gcc name mangling
 反命名粉碎：
-`c++filt <mangled names>`
+
+```bash
+c++filt <mangled names>
+```
