@@ -14,7 +14,9 @@
 
 ## 编译`XposedBridge.jar`
 
-1. clone `XposedTools`和`XposedBridge`
+编译时请使用一个新的shell
+
+clone `XposedTools`和`XposedBridge`
 
 ```bash
 cd /aosp
@@ -25,14 +27,14 @@ cd out
 git clone https://github.com/rovo89/XposedBridge.git
 ```
 
-2. 创建`build.conf`
+`XposedTools`目录下创建`build.conf`
 
 ```bash
 cd /aosp/XposedTools
 cat build.conf.sample > build.conf
 ```
 
-3. 修改`build.conf`
+修改`build.conf`
 
 ```ini
  [General]
@@ -40,20 +42,20 @@ cat build.conf.sample > build.conf
  javadir = /aosp/XposedTools/out/XposedBridge
 ```
 
-4. 在`XposedBridge`目录下创建`local.properties`文件并添加以下内容：
+在`XposedBridge`目录下创建`local.properties`文件并添加以下内容：
 
 ```ini
 sdk.dir=/opt/android_sdk
 ndk.dir=/opt/ndk-r10e
 ```
 
-5. 配置JDK1.8x
+配置JDK1.8x
 
 ``` bash
 export PATH=/opt/jdk1.8.0_211/bin:$PATH
 ```
 
-6. 编译
+编译
 
 ```bash
 cd /aosp/XposedTools
@@ -66,7 +68,7 @@ cd /aosp/XposedTools
 
 ## 编译`Xposed.zip`
 
-1. clone `Xposed`
+clone `Xposed`
 
 ```bash
 cd /aosp
@@ -77,24 +79,37 @@ cd frameworks/base/cmds
 git clone https://github.com/rovo89/Xposed.git xposed
 ```
 
-2. copy `local_manifests`
+copy `local_manifests`
 
 ```bash
 cp -r /aosp/XposedTools/local_manifests /aosp/.repo/local_manifests
 ```
 
-3. 修改`build.conf`
+修改`build.conf`
 
 ```ini
 [AospDir]
 23 = /aosp
 ```
 
-4. 配置OpenJDK1.7
-5. 编译
+配置OpenJDK1.7
+
+编译
 
 ```bash
 cd /aosp/XposedTools
 ./build.pl -t arm64:23
+```
+
+
+
+## 定制Xposed
+
+### 定制XposedBridge
+
+修改类名
+
+```
+sed -i "s/de.robv.android.xposed/xpd/g" `grep -rl "de\.robv\.android\.xposed" .`
 ```
 

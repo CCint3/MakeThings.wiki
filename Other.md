@@ -8,6 +8,16 @@
 
 
 
+## ELF
+
+### Python 解析 ELF
+
+```bash
+pip install pyelftools
+```
+
+
+
 ## grep
 
 `-n` 显示行号并高亮匹配
@@ -16,9 +26,33 @@
 
 `-r` 递归方式搜索所有文件
 
+`-l` 仅显示匹配到的文件名称
+
 `--include=FILE_PATTERN` 只搜索匹配到`FILE_PATTERN`的文件；
 
 `FILE_PATTERN` *.{smali,xml} 或 *.smali
+
+
+
+## sed
+
+批量修改字符串
+
+匹配当前目录及子目录下的所有常规文件，并将字符串`de.robv.android.`修改为空字符串
+
+```bash
+sed -i "s/de.robv.android.//g" `find -type f`
+```
+
+
+
+修改grep匹配到的文件
+
+```bash
+sed -i "s/de.robv.android.//g" `grep -rl "package .*;" .`
+```
+
+
 
 
 
