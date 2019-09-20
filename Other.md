@@ -78,6 +78,8 @@ openssl pkcs7 -in cert.RSA -inform DER -print_certs -out cert.pem
 查看 so 的导出符号：
 `objdump -T <xxx.so>`
 
+`nm <xxx.so>`
+
 ## un gcc name mangling
 反命名粉碎：
 `c++filt <mangled names>`
