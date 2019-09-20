@@ -79,7 +79,9 @@ openssl pkcs7 -in cert.RSA -inform DER -print_certs -out cert.pem
 
 ```bash
 objdump -T <xxx.so>
+```
 or
+```bash
 nm <xxx.so>
 ```
 
