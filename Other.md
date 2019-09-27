@@ -125,3 +125,12 @@ nm <xxx.so>
 ```bash
 c++filt <mangled names>
 ```
+
+## fucking trick to resolve "UnicodeDecodeError" on python
+
+解决 UnicodeDecodeError 的奇技淫巧:
+
+```python
+"".join(map(chr, bytes_data))  # tested on python3
+```
+
