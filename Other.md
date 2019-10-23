@@ -108,7 +108,7 @@ sed -i "s/de.robv.android.//g" `grep -rl "package .*;" .`
 openssl pkcs7 -in cert.RSA -inform DER -print_certs -out cert.pem
 ```
 
-## show so export symbol
+## Show so export symbol
 查看 so 的导出符号：
 
 ```bash
@@ -119,18 +119,49 @@ or
 nm <xxx.so>
 ```
 
-## un gcc name mangling
+## Un gcc name mangling
 反命名粉碎：
 
 ```bash
 c++filt <mangled names>
 ```
 
-## fucking trick to resolve "UnicodeDecodeError" on python
+## Fucking knack to resolve "UnicodeDecodeError" on python
 
 解决 UnicodeDecodeError 的奇技淫巧:
 
 ```python
 "".join(map(chr, bytes_data))  # tested on python3
 ```
+
+## Use Unicorn java binding on WIndows
+
+在 Windows 上使用 Java 版本的 Unicorn
+
+- Compile the library of "unicorn_java"
+
+  1. Install Windows JDK, and make sure the path is compatible with Linux subsystem(like do not let spaces appear in the path), then append it to the "path" environment variable;
+
+  2. Install Msys2, and install "make" with "pacman -S make", maybe you should install the development kit of gcc too, i'm not sure it's included in the Msys2 install package whether or;
+
+  3. Download the whole Unicorn project from Github(https://minhaskamal.github.io/DownGit/#/home?url=https://github.com/unicorn-engine/unicorn);
+
+  4. Open Msys2 bash(we will use "MSYS2 MinGW 64-bit" here) and change directories into the java bindings;
+
+  5. Make it with execute "make" command, after the command finished, you will get a file named "unicorn_Unicorn.o" on "unicorn_project_root\bindings\java" and an error message of "xxx/bin/ld.exe: cannot find -lunicorn";
+
+  6. Download Unicorn Core Engine from official website(https://github.com/unicorn-engine/unicorn/releases/download/1.0.1/unicorn-1.0.1-win64.zip), and decompress it, make sure you can access the "unicorn.dll", assum it's under the "D:\unicorn-1.0.1-win64";
+
+  7. Gcc again;
+
+     ```bash
+     gcc -o libunicorn_java.dll -shared -fPIC unicorn_Unicorn.o -L../../ -lunicorn -L "D:/unicorn-1.0.1-win64"
+     ```
+
+     Then you will get the "libunicorn_java.dll" file.
+
+- Use it on Java project
+
+  1. Rename "libunicorn_java.dll" to "unicorn_java.dll", copy it and "unicorn.dll" to your Java project root directory, copy "unicorn_project_root\bindings\java\unicorn" directory to your project source path;
+  2. Enjoy it(Remember that "Unicorn" provided sample codes for you).
 
