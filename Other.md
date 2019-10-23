@@ -165,3 +165,8 @@ c++filt <mangled names>
   1. Rename "libunicorn_java.dll" to "unicorn_java.dll", copy it and "unicorn.dll" to your Java project root directory, copy "unicorn_project_root\bindings\java\unicorn" directory to your project source path;
   2. Enjoy it(Remember that "Unicorn" provided sample codes for you).
 
+##  在 Linux 上使用 Java 版本的 Unicorn
+
+- 不要使用 Unicorn Github 上指定的 "sudo ./make.sh install" 来编译安装 Unicorn，而是直接 make，然后 make install；
+- 在 Ubuntu x64 上链接 Java 库时失败，提示找不到实现，然而那些方法是可以在 libunicorn.so 中找到导出的，原因未知；
+- 在 CentOs x64 上测试成功。
