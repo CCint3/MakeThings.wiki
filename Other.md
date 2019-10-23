@@ -152,7 +152,7 @@ c++filt <mangled names>
 
   6. Download Unicorn Core Engine from official website(https://github.com/unicorn-engine/unicorn/releases/download/1.0.1/unicorn-1.0.1-win64.zip), and decompress it, make sure you can access the "unicorn.dll", assum it's under the "D:\unicorn-1.0.1-win64";
 
-  7. Gcc again;
+  7. Fix the Gcc error on step 5(Do this on Msys2 bash);
 
      ```bash
      gcc -o libunicorn_java.dll -shared -fPIC unicorn_Unicorn.o -L../../ -lunicorn -L "D:/unicorn-1.0.1-win64"
