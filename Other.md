@@ -170,3 +170,20 @@ c++filt <mangled names>
 - 不要使用 Unicorn Github 上指定的 "sudo ./make.sh install" 来编译安装 Unicorn，而是直接 make，然后 make install；
 - 在 Ubuntu x64 上链接 Java 库时失败，提示找不到实现，然而那些方法是可以在 libunicorn.so 中找到导出的，原因未知；
 - 在 CentOs x64 上测试成功。
+
+## Let Ida use python2 on Anaconda 
+
+让 Ida 使用 Anaconda 中的 python2 环境
+
+Because Ida will use some Environment Variables, so if you installed python2(on Anaconda) and python3 both, and the "python about" Environment is not python2 that Ida can recognize, then you will fuck up, you will not able to use python on Ida.
+
+Use below batch to set temporary Environment Variables:
+
+```bash
+SET Anaconda2_PATH=C:\ProgramData\Anaconda2
+SET PYTHONHOME=%Anaconda2_PATH%
+SET PATH=%PYTHONHOME%;%PYTHONHOME%\Lib
+:: or .\ida64.exe
+START .\ida.exe %*
+```
+
