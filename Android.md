@@ -228,4 +228,15 @@ const nativeHook_TestNative = {
   [=======================================] 100% Unzipping... android-6.0/source.p
   ```
 
-  
+
+## Hide all methods with CMAKE
+
+在 CMAKE 中设置隐藏所有方法(不显示他们的符号)；
+
+Hide all methods without add "\_\_attribute\_\_(visibility("default"))" for everyone of them:
+
+```cmake
+set_target_properties(YOUR_TARGET_NAME PROPERTIES CXX_VISIBILITY_PRESET hidden)
+set_target_properties(YOUR_TARGET_NAME PROPERTIES C_VISIBILITY_PRESET hidden)
+```
+
