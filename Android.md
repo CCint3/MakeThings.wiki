@@ -1,3 +1,58 @@
+## 查找端口
+
+1. 通过端口号查找占用该端口号的`uid`
+
+查找`8081`端口，对应的16进制为：`0x1f91`
+
+```shell
+cat /proc/net/tcp6 | grep -i 1f91
+```
+
+结果如下：
+```
+  53: 00000000000000000000000000000000:1F91 00000000000000000000000000000000:0000 0A 00000000:00000000 00:00000000 00000000 10080        0 300399 1 0000000000000000 99 0 0 10 -1
+```
+
+
+
+2. 通过`uid`查找该`uid`对应的进程号
+
+其中`10080`是`uid`； `UID(10080) - 10000 = u0_a80`
+
+```shell
+adb shell ps | grep u0_a80
+```
+
+结果如下：
+
+结果有多个进程都是`u0_a80`用户创建的进程，那么`8081`端口就在其中一个进程中
+
+```
+u0_a80    9732  530   1828844 114996 SyS_epoll_ 00f734acb8 S com.ss.android.ugc.aweme:push
+u0_a80    9907  530   2520916 507228 SyS_epoll_ 00f734acb8 S com.ss.android.ugc.aweme
+u0_a80    10029 530   1831376 118660 SyS_epoll_ 00f734acb8 S com.ss.android.ugc.aweme:pushservice
+u0_a80    10956 530   1799376 102028 SyS_epoll_ 00f734acb8 S com.ss.android.ugc.aweme:downloader
+u0_a80    10968 530   1989384 173844 SyS_epoll_ 00f734acb8 S com.ss.android.ugc.aweme:miniapp0
+```
+
+
+
+3. 确认`uid`
+
+```shell
+adb shell cat /proc/9907/cgroup
+```
+
+结果如下：
+
+```
+3:cpuset:/foreground
+2:cpu:/
+1:cpuacct:/uid_10080/pid_9907
+```
+
+
+
 ## 关闭SELinux
 
 ```diff
@@ -239,6 +294,8 @@ Hide all methods without add "\_\_attribute\_\_(visibility("default"))" for ever
 set_target_properties(YOUR_TARGET_NAME PROPERTIES CXX_VISIBILITY_PRESET hidden)
 set_target_properties(YOUR_TARGET_NAME PROPERTIES C_VISIBILITY_PRESET hidden)
 ```
+
+
 
 ## Fucking knack of use ollvm edition clang to compile so on Android Studio
 

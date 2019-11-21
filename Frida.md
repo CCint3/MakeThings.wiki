@@ -28,6 +28,19 @@ Test Boolean: false
 
 
 
+## Java byte[] 转 JavaScript ArrayBuffer
+
+```javascript
+Java.perform(function () {
+  var jString = Java.use('java.lang.String');
+  var bytes = jString.$new('Hello World!').getBytes();
+  var u8array = new Uint8Array(bytes);
+  send("hello", u8array.buffer);
+});
+```
+
+
+
 ## 好用的Frida脚本
 
 使用时请删除脚本中的中文字符，Frida的js解释器不支持中文

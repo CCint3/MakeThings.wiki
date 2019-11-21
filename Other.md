@@ -126,6 +126,7 @@ nm <xxx.so>
 c++filt <mangled names>
 ```
 
+<<<<<<< Updated upstream
 ## Fucking knack to resolve "UnicodeDecodeError" on python
 
 解决 UnicodeDecodeError 的奇技淫巧:
@@ -186,4 +187,11 @@ SET PATH=%PYTHONHOME%;%PYTHONHOME%\Lib
 :: or .\ida64.exe
 START .\ida.exe %*
 ```
+=======
+
+
+## Base64 Url Safe
+
+ Encoder/decoder flag bit to indicate using the "URL and filename safe" variant of Base64 (see RFC 3548 section 4) where `-` and `_` are used in place of `+` and `/`. 
+>>>>>>> Stashed changes
 
