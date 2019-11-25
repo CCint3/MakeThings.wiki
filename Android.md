@@ -20,7 +20,7 @@ cat /proc/net/tcp6 | grep -i 1f91
 其中`10080`是`uid`； `UID(10080) - 10000 = u0_a80`
 
 ```shell
-adb shell ps | grep u0_a80
+ps | grep u0_a80
 ```
 
 结果如下：
@@ -40,7 +40,7 @@ u0_a80    10968 530   1989384 173844 SyS_epoll_ 00f734acb8 S com.ss.android.ugc.
 3. 确认`uid`
 
 ```shell
-adb shell cat /proc/9907/cgroup
+cat /proc/9907/cgroup
 ```
 
 结果如下：
