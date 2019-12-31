@@ -87,178 +87,306 @@ Java.perform(function () {
 
 
 
+## 创建Java数组
+
+```javascript
+Java.perform(function () {
+  let bytes = Java.array('byte', [1, 2, 3]);
+  for (let i in bytes) {
+    if (!bytes.hasOwnProperty(i))
+      continue;
+    console.log(i + ": " + bytes[i]);
+  }
+});
+```
+
+
+
+
+
 ## 好用的Frida脚本
 
-使用时请删除脚本中的中文字符，Frida的js解释器不支持中文
+请使用V8引擎运行以下脚本例如：
+
+```bash
+frida -U -f com.ss.android.ugc.aweme --runtime=v8 -o frida.log --no-pause -l script.js
+```
+
+
 
 ```javascript
 const gettid = new NativeFunction(Module.findExportByName(null, "gettid"), "uint32", []);
 const getpid = new NativeFunction(Module.findExportByName(null, "getpid"), "uint32", []);
 
-function JThreadTrace2String(thread, tabsize) {
-  var tab_str = "";
-  var ret;
-  for (var i = 0; i < tabsize; i++) {
+/**
+ * @return {string}
+ */
+function Native_ThreadTrace2String(traces, tab) {
+  let module;
+  let tab_str = "";
+  for (let i = 0; i !== tab; i++) {
     tab_str += "  ";
   }
-  ret = tab_str + "Thread Stack Trace -> id:[" + gettid() + "], name:[" + thread.getName() + "]\n";
-  ret += tab_str + "  " + thread.getStackTrace().join("\n" + tab_str + "  ");
+  const stackTraces = [];
+  for (let j in traces) {
+    if (!traces.hasOwnProperty(j)) continue;
+    const stackTrace = new class {
+      constructor(index) {
+        this.index = index;
+        this.moduleName = null;
+        this.moduleBase = null;
+        this.offset = null;
+        this.address = null;
+      }
+
+      toString = function () {
+        return "idx: " + this.index +
+          ", name: " + this.moduleName +
+          ", base: " + this.moduleBase +
+          ", offset: " + this.offset +
+          ", address: " + this.address;
+      };
+    }(j);
+    module = Process.findModuleByAddress(traces[j]);
+    if (module) {
+      stackTrace.moduleName = module.name;
+      stackTrace.moduleBase = module.base;
+    }
+    stackTrace.address = traces[j];
+    stackTrace.offset = "0x" + (parseInt(stackTrace.address) - parseInt(stackTrace.moduleBase)).toString(16);
+    stackTraces.push(stackTrace);
+  }
+  return tab_str + stackTraces.join('\n' + tab_str);
+}
+
+/**
+ * @return {string}
+ */
+function Java_ThreadTrace2String(thread, tabsize) {
+  let tab_str = "";
+  let ret;
+  const stack_trace = thread.getStackTrace();
+  stack_trace.shift();
+  stack_trace.shift();
+  for (let i = 0; i < tabsize; i++) {
+    tab_str += "  ";
+  }
+  ret = tab_str + "Thread Stack Trace:\n";
+  ret += tab_str + "  " + stack_trace.join("\n" + tab_str + "  ");
   return ret;
 }
 
-const JNIEnv = NULL;
-const JNIEnvPtr = NULL;
-const JNIEnvVftablePtr = NULL;
-const RegisterNatives = NULL;
-const GetStringUTFChars = NULL;
+class Reflection {
+  // private static field.
+  static __classes__ = {};
 
-var jBoolean;
-var jCharacter;
-var jByte;
-var jShort;
-var jInteger;
-var jLong;
-var jFloat;
-var jDouble;
+  // private static method.
+  static __LoadClass__ = function (className) {
+    let ret = Reflection.__classes__[className];
+    if (!ret)
+      ret = Reflection.__classes__[className] = new class {
+        constructor(className) {
+          this.className = className;
+          this.useClass = Java.use(className);
+        }
 
-var jAccessibleObject;
-var jArray;
-var jField;
-var jMethod;
+        get primitiveClass() {
+          if (!this.__primitiveClass__)
+            this.__primitiveClass__ = this.useClass.class.getDeclaredField("TYPE").get(null);
+          return this.__primitiveClass__;
+        }
 
-var jThread;
-var jString;
-var jClass;
-var jCharSequence;
+        get componentClass() {
+          if (!this.__componentClass__)
+            switch (this.className) {
+              case 'java.lang.Boolean':
+                this.__componentClass__ = Reflection.__LoadClass__('java.lang.Class').useClass.forName('[Z');
+                break;
+              case 'java.lang.Character':
+                this.__componentClass__ = Reflection.__LoadClass__('java.lang.Class').useClass.forName('[C');
+                break;
+              case 'java.lang.Byte':
+                this.__componentClass__ = Reflection.__LoadClass__('java.lang.Class').useClass.forName('[B');
+                break;
+              case 'java.lang.Short':
+                this.__componentClass__ = Reflection.__LoadClass__('java.lang.Class').useClass.forName('[S');
+                break;
+              case 'java.lang.Integer':
+                this.__componentClass__ = Reflection.__LoadClass__('java.lang.Class').useClass.forName('[I');
+                break;
+              case 'java.lang.Long':
+                this.__componentClass__ = Reflection.__LoadClass__('java.lang.Class').useClass.forName('[J');
+                break;
+              case 'java.lang.Float':
+                this.__componentClass__ = Reflection.__LoadClass__('java.lang.Class').useClass.forName('[F');
+                break;
+              case 'java.lang.Double':
+                this.__componentClass__ = Reflection.__LoadClass__('java.lang.Class').useClass.forName('[D');
+                break;
+              default:
+                this.__componentClass__ = Reflection.__LoadClass__('java.lang.reflect.Array')
+                  .useClass.newInstance(this.useClass.class, 0).getClass();
+                break;
+            }
+          return this.__componentClass__;
+        }
 
-var jFile;
-var jFileOutputStream;
-
-var jHashMap;
-var jSet;
-var jIterator;
-var jZipOutputStream;
-
-var jURLEncoder;
-
-var jContext;
-var jApplication;
-var jLog;
-var jBase64;
-var jCursor;
-var jCursorAdapter;
-var jView;
-var jLayoutInflater;
-
-Java.perform(function () {
-  // JavaScript wrapper Of Java Primitive Classes.
-  jBoolean = Java.use("java.lang.Boolean");
-  jCharacter = Java.use("java.lang.Character");
-  jByte = Java.use("java.lang.Byte");
-  jShort = Java.use("java.lang.Short");
-  jInteger = Java.use("java.lang.Integer");
-  jLong = Java.use("java.lang.Long");
-  jFloat = Java.use("java.lang.Float");
-  jDouble = Java.use("java.lang.Double");
-
-  // JavaScript wrapper Of Java Reflection.
-  jAccessibleObject = Java.use("java.lang.reflect.AccessibleObject");
-  jArray = Java.use("java.lang.reflect.Array");
-  jField = Java.use("java.lang.reflect.Field");
-  jMethod = Java.use("java.lang.reflect.Method");
-
-  jThread = Java.use("java.lang.Thread");
-  jString = Java.use("java.lang.String");
-  jClass = Java.use("java.lang.Class");
-  jCharSequence = Java.use("java.lang.CharSequence");
-
-  jFile = Java.use("java.io.File");
-  jFileOutputStream = Java.use("java.io.FileOutputStream");
-
-  jHashMap = Java.use("java.util.HashMap");
-  jSet = Java.use("java.util.Set");
-  jIterator = Java.use("java.util.Iterator");
-  jZipOutputStream = Java.use("java.util.zip.ZipOutputStream");
-
-  jURLEncoder = Java.use("java.net.URLEncoder");
-
-  jContext = Java.use("android.content.Context");
-  jApplication = Java.use("android.app.Application");
-  jCursor = Java.use("android.database.Cursor");
-  jCursorAdapter = Java.use("android.widget.CursorAdapter");
-
-  jLayoutInflater = Java.use("android.view.LayoutInflater");
-  jView = Java.use("android.view.View");
-  jLog = Java.use("android.util.Log");
-  jBase64 = Java.use("android.util.Base64");
-});
-
-Java.perform(function () {
-  const nativeHook_RegisterNatives = {
-    onEnter: function (args) {
-      this.tag = "libart.RegisterNatives";
-      this.log = "";
-      const tid = gettid();
-      this.env = args[0];
-      this.clazz = args[1];
-      this.methods = args[2];
-      this.nMethods = parseInt(args[3]);
-
-      this.log += "> - - - - tid:[" + tid + "] - - - - <\n";
-      this.log += this.tag + " Enter.\n";
-      this.log += "  env: " + this.env + "\n";
-      this.log += "  clazz: " + Java.vm.getEnv().getClassName(this.clazz) + "\n";
-      this.log += "  methods: " + this.methods + "\n";
-      this.log += "  nMethods: " + this.nMethods + "\n";
-      for (var i = 0; i < this.nMethods; i++) {
-        const methodName = this.methods.add(i * (Process.pointerSize * 3)).readPointer().readCString();
-        const methodSig = this.methods.add(i * (Process.pointerSize * 3) + (Process.pointerSize * 1)).readPointer().readCString();
-        const methodPtr = this.methods.add(i * (Process.pointerSize * 3) + (Process.pointerSize * 2)).readPointer();
-        const methodMod = Process.findModuleByAddress(methodPtr);
-        this.log += "    " + (i + 1) + ":\n";
-        this.log += "      methodName: " + methodName + "\n";
-        this.log += "      methodSig: " + methodSig + "\n";
-        this.log += "      methodPtr: " + methodPtr + ", off: " + methodPtr.sub(methodMod.base) + "\n";
-        this.log += "      methodLib: " + methodMod.name + ", base: " + methodMod.base + "\n";
-        this.log += "\n";
-        // 可以在这里Hook那些被动态注册的函数
-        //if (methodName === "_8a593c5e38dc0a884508b96483e3292c17") {
-        //  Interceptor.attach(methodPtr, nativeHook_8a593c5e38dc0a884508b96483e3292c17);
-        //} else if (methodName === "_4d13d8b0bdcec28da0dd04f51a23c83f7") {
-        //  Interceptor.attach(methodPtr, nativeHook_4d13d8b0bdcec28da0dd04f51a23c83f7);
-        //} else if (methodName === '_91151e728fa0ffa08ae6d7c21b4246fc6') {
-        //  Interceptor.attach(methodPtr, nativeHook_91151e728fa0ffa08ae6d7c21b4246fc6);
-        //}
-      }
-      // 打开这里的日志可以看到所有被动态注册的函数
-      //console.log(this.log);
-    },
-    onLeave: function (ret) {
-      this.log = "";
-      const tid = gettid();
-      this.log += this.tag + " Leave.\n";
-      this.log += "  ret: " + ret + "\n";
-      this.log += "^ - - - - tid:[" + tid + "] - - - - ^\n";
-      // 打开这里的日志可以看到所有被动态注册的函数
-      //console.log(this.log);
-    }
+        $new = function () {
+          return this.useClass.$new.apply(this.useClass, arguments);
+        };
+      }(className);
+    return ret;
   };
-  JNIEnv = Java.vm.getEnv();
-  JNIEnvPtr = JNIEnv.handle;
-  JNIEnvVftablePtr = JNIEnvPtr.readPointer();
-  RegisterNatives = new NativeFunction(JNIEnvVftablePtr.add(215 * Process.pointerSize).readPointer(),
-    'pointer', ['pointer', 'pointer', 'pointer', 'int']);
-  GetStringUTFChars = new NativeFunction(JNIEnvVftablePtr.add(169 * Process.pointerSize).readPointer(),
-    'pointer', ['pointer', 'pointer', 'pointer']);
-  Interceptor.attach(RegisterNatives, nativeHook_RegisterNatives);
 
-  const log = "";
-  log += "pid: " + getpid() + "\n";
-  log += "tid: " + gettid() + "\n";
-  log += "JNIEnvPtr: " + JNIEnvPtr + "\n";
-  log += "JNIEnvVftablePtr: " + JNIEnvVftablePtr + "\n";
-  console.log(log);
+  static get boolean() {
+    return Reflection.__LoadClass__('java.lang.Boolean');
+  };
+
+  static get character() {
+    return Reflection.__LoadClass__('java.lang.Character');
+  };
+
+  static get byte() {
+    return Reflection.__LoadClass__('java.lang.Byte');
+  };
+
+  static get short() {
+    return Reflection.__LoadClass__('java.lang.Short');
+  };
+
+  static get integer() {
+    return Reflection.__LoadClass__('java.lang.Integer');
+  };
+
+  static get long() {
+    return Reflection.__LoadClass__('java.lang.Long');
+  };
+
+  static get float() {
+    return Reflection.__LoadClass__('java.lang.Float');
+  };
+
+  static get double() {
+    return Reflection.__LoadClass__('java.lang.Double');
+  };
+
+  constructor(className) {
+    this.className = className;
+    this.loadedClass = Reflection.__LoadClass__(className);
+    this.useClass = this.loadedClass.useClass;
+    this.__methods__ = {};
+    this.__fields__ = {};
+
+    this.field = new class {
+      constructor(clazz) {
+        this.clazz = clazz;
+      }
+
+      find = function (name) {
+        let field;
+        try {
+          field = this.clazz.getDeclaredField(name);
+        } catch (e) {
+          field = this.clazz.getField(name);
+        }
+        return field;
+      };
+
+      findall = function () {
+        let fields;
+        fields = this.clazz.getDeclaredFields();
+        fields.concat(this.clazz.getFields());
+        return fields;
+      };
+
+      getObj = function (name, obj) {
+        let isAccessible;
+        let ret;
+        let field = find(name);
+        isAccessible = field.isAccessible();
+        if (!isAccessible) field.setAccessible(true);
+        ret = field.get.overload("java.lang.Object").call(field, obj);
+        if (!isAccessible) field.setAccessible(false);
+        return ret;
+      };
+
+      setObj = function (name, obj, val) {
+        let isAccessible;
+        let field = find(name);
+        isAccessible = field.isAccessible();
+        if (!isAccessible) field.setAccessible(true);
+        field.set.overload('java.lang.Object', 'java.lang.Object').call(field, obj, val);
+        if (!isAccessible) field.setAccessible(false);
+      };
+
+      setBoolean = function (name, obj, bool) {
+        let isAccessible;
+        let field = find(name);
+        isAccessible = field.isAccessible();
+        if (!isAccessible) field.setAccessible(true);
+        field.setBoolean.overload('java.lang.Object', 'boolean').call(field, obj, bool);
+        if (!isAccessible) field.setAccessible(false);
+      };
+
+      setInt = function (name, obj, i) {
+        let isAccessible;
+        let field = find(name);
+        isAccessible = field.isAccessible();
+        if (!isAccessible) field.setAccessible(true);
+        field.setInt.overload('java.lang.Object', 'int').call(field, obj, i);
+        if (!isAccessible) field.setAccessible(false);
+      };
+    }(this.useClass.class);
+
+    this.method = new class {
+      constructor(clazz) {
+        this.clazz = clazz;
+      }
+
+      find = function (name, ...args) {
+        let method;
+        try {
+          method = this.clazz.getDeclaredMethod(name, args);
+        } catch (e) {
+          method = this.clazz.getMethod(name, args);
+        }
+        return function (obj, ...args) {
+          let isAccessible;
+          let ret;
+          isAccessible = method.isAccessible();
+          if (!isAccessible) method.setAccessible(true);
+          ret = method.invoke(obj, args);
+          if (!isAccessible) method.setAccessible(false);
+          return ret;
+        };
+      };
+    }(this.useClass.class);
+  };
+
+  get class() {
+    return this.useClass.class;
+  };
+}
+
+Java.perform(function () {
+  let rString = new Reflection('java.lang.String');
+
+  console.log(rString.method.find('indexOf', rString.class, Reflection.integer.primitiveClass)
+    .call(null, '123', '1', Reflection.integer.$new(0)));
+
+  console.log(rString.method.find('indexOf', rString.class, Reflection.integer.primitiveClass)
+    .call(null, '123', '23', Reflection.integer.$new(0)));
+
+  console.log(rString.method.find('indexOf', rString.class, Reflection.integer.primitiveClass)
+    .call(null, '123', '4', Reflection.integer.$new(0)));
+
+  let indexOfMethod = rString.method.find('indexOf', rString.class, Reflection.integer.primitiveClass);
+  console.log(indexOfMethod('123', '1', Reflection.integer.$new(0)));
+  console.log(indexOfMethod('123', '23', Reflection.integer.$new(0)));
+  console.log(indexOfMethod('123', '4', Reflection.integer.$new(0)));
 });
+
+console.log("ending.");
 ```
 
 
