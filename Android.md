@@ -53,6 +53,80 @@ cat /proc/9907/cgroup
 
 
 
+## dumpsys
+
+```
+adb shell dumpsys > dumpsys.log
+```
+
+打开`dumpsys.log`搜索`(dumpsys `可用的命令如下：
+
+```
+ACCESSIBILITY MANAGER (dumpsys accessibility)
+ACTIVITY MANAGER PENDING INTENTS (dumpsys activity intents)
+ACTIVITY MANAGER BROADCAST STATE (dumpsys activity broadcasts)
+ACTIVITY MANAGER CONTENT PROVIDERS (dumpsys activity providers)
+ACTIVITY MANAGER URI PERMISSIONS (dumpsys activity permissions)
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+ACTIVITY MANAGER RECENT TASKS (dumpsys activity recents)
+ACTIVITY MANAGER ACTIVITIES (dumpsys activity activities)
+ACTIVITY MANAGER RUNNING PROCESSES (dumpsys activity processes)
+DISPLAY MANAGER (dumpsys display)
+DREAM MANAGER (dumpsys dreams)
+INPUT MANAGER (dumpsys input)
+MEDIA PROJECTION MANAGER (dumpsys media_projection)
+MEDIA ROUTER SERVICE (dumpsys media_router)
+MEDIA SESSION SERVICE (dumpsys media_session)
+POWER MANAGER (dumpsys power)
+PRINT MANAGER STATE (dumpsys print)
+VOICE INTERACTION MANAGER (dumpsys voiceinteraction)
+WINDOW MANAGER LAST ANR (dumpsys window lastanr)
+WINDOW MANAGER POLICY STATE (dumpsys window policy)
+WINDOW MANAGER ANIMATOR STATE (dumpsys window animator)
+WINDOW MANAGER SESSIONS (dumpsys window sessions)
+WINDOW MANAGER DISPLAY CONTENTS (dumpsys window displays)
+WINDOW MANAGER TOKENS (dumpsys window tokens)
+WINDOW MANAGER WINDOWS (dumpsys window windows)
+```
+
+
+
+
+
+## 查找顶级Activity
+
+```shell
+adb shell dumpsys activity activities > activity_activities.log
+```
+
+输出格式如下：其中每个`Hist`代表一个Activity
+
+```verilog
+ACTIVITY MANAGER ACTIVITIES (dumpsys activity activities)
+
+Display #0 (activities from top to bottom):
+
+  Stack #4:
+
+    Task id #144
+
+    * TaskRecord{e98d78a #144 A=com.tencent.karaoke U=0 sz=4}
+    ...
+      * Hist #3: ActivityRecord{6da6fab u0 com.tencent.karaoke/.module.detail.ui.GiftBillboardActivity t144}
+      ...
+
+      * Hist #2: ActivityRecord{cea57ec u0 com.tencent.karaoke/.module.live.ui.LiveActivity t144}
+      ...
+
+      * Hist #1: ActivityRecord{840f95 u0 com.tencent.karaoke/.module.webview.ui.WebViewContainerActivity t144}
+      ...
+
+      * Hist #0: ActivityRecord{ea80b18 u0 com.tencent.karaoke/.module.main.ui.MainTabActivity t144}
+      ...
+```
+
+
+
 ## 关闭SELinux
 
 ```diff
@@ -76,7 +150,7 @@ index 93fe944..acbcf66 100644
 
 ## adbd 取消授权
 
-`ALLOW_ADBD_NO_AUTH`和`ro.adb.secure`是且的关系，编译relaease版时`ALLOW_ADBD_NO_AUTH`被置为0；这将导致release版的`ro.adb.secure`无论置1还是0都是不起作用的；
+`ALLOW_ADBD_NO_AUTH`和`ro.adb.secure`是且的关系，编译release版时`ALLOW_ADBD_NO_AUTH`被置为0；这将导致release版的`ro.adb.secure`无论置1还是0都是不起作用的；
 
 ```diff
 diff --git a/adb/adb_main.cpp b/adb/adb_main.cpp

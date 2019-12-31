@@ -10,13 +10,48 @@ console.log(n);
 
 
 
+## 遍历Java的`[B`类型数据
+
+```javascript
+var bytes = xxx; // 由Frida Hook或其它方式获取到该数据
+for (var i = 0; i < bytes.length; i++) {
+  console.log(i + ": " + bytes[i]);
+}
+```
+
+
+
 ## Multi DEX
 
 ```javascript
-Java.perform(function() {
-  Java.classFactory.loader = classLoader;
-  Java.classFactory.use("xxxx");
-});
+Java.perform(function () {
+  var jApplication = Java.use("android.app.Application");
+  jApplication.attachBaseContext.implementation = function () {
+    var tag = "Application.attachBaseContext";
+    var log = "";
+    var thread = jThread.currentThread();
+    var tid = gettid();
+    var tname = thread.getName();
+    var retval;
+    log += "> - - - - tid:[" + tid + "] tname:[" + tname + "] - - - - <\n";
+    log += tag + " Enter.\n";
+    log += JThreadTrace2String(thread, 1) + "\n";
+    console.log(log);
+
+    retval = this.attachBaseContext.apply(this, arguments);
+
+    Java.classFactory.loader = arguments[0].getClassLoader();  //替换 loader
+    try {
+      Java.classFactory.use("proto_new_gift.GiftCommonReq");
+    } catch (e) {
+    }
+    log = tag + " Leave.\n";
+    log += "  this: " + this + "\n";
+    log += "^ - - - - tid:[" + tid + "] tname:[" + tname + "] - - - - ^\n";
+    console.log(log);
+    return retval;
+  };
+}
 ```
 
 
