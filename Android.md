@@ -1,9 +1,5 @@
 ## Android将用户安装证书改为系统证书
 
-以下在adb shell操作
-
-复制完证书后, 要注意查看一下权限, 部分手机的复制后证书权限和其他原来证书的权限不一样,需要设置为一样的
-
 ```shell
 mount -o remount,rw /system
 ls -al /data/misc/user/0/cacerts-added/
