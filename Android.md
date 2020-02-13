@@ -1,4 +1,18 @@
-## Android设备通过`USB`联网
+## Android将用户安装证书改为系统证书
+
+以下在adb shell操作
+
+复制完证书后, 要注意查看一下权限, 部分手机的复制后证书权限和其他原来证书的权限不一样,需要设置为一样的
+
+```shell
+mount -o remount,rw /system
+ls -al /data/misc/user/0/cacerts-added/
+cp /data/misc/user/0/cacerts-added/* /etc/security/cacerts/
+```
+
+
+
+## 使Android设备通过`USB`联网
 
 使用开源项目 [`gnirehtet`](https://github.com/Genymobile/gnirehtet)
 
@@ -15,7 +29,7 @@
 
 1. 安装配套的`APK`
 
-`-s 84B7N16620000115`：adb允许-s选项来指定一个设备序列号，在多设备同时连接时非常有用。可以通过`adb devices`来查看当前有哪些可用的设备。
+`-s 84B7N16620000115`：s选项允许指定一个设备序列号，在多设备同时连接时非常有用。可以通过`adb devices`来查看当前有哪些可用的设备。
 
 ```shell
 adb -s 84B7N16620000115 install gnirehtet.apk
