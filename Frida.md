@@ -51,7 +51,7 @@ Java.perform(function () {
     console.log(log);
     return retval;
   };
-}
+});
 ```
 
 

@@ -4,6 +4,7 @@
 mount -o remount,rw /system
 ls -al /data/misc/user/0/cacerts-added/
 cp /data/misc/user/0/cacerts-added/* /etc/security/cacerts/
+rm /data/misc/user/0/cacerts-added/*
 ```
 
 
@@ -77,11 +78,11 @@ sudo nohup ./gnirehtet relay &
 
 2. `adb`转发端口
 
-使用`adb forward --list`查看已经转发的端口
+使用`adb forward --list`查看已经转发的端口列表
 
-假定手机在`8082`端口向外提供`HTTP`服务。
+假定手机设备在`8082`端口向外提供`HTTP`服务，并且将计算机从`18082`端口接收的数据转发到手机的`8082`端口。
 
-将本机从`18082`端口接收的数据转发给手机的`8082`端口
+执行以下命令后adb会监听18082端口，请确保18082端口是空闲状态；
 
 ```bash
 adb -s 84B7N16620000115 forward tcp:18082 tcp:8082
@@ -161,6 +162,8 @@ telnet 192.168.14.30 10082 // 如果该命令失败，请检查以上步骤
 
 ```shell
 cat /proc/net/tcp6 | grep -i 1f91
+# 或者
+cat /proc/net/tcp | grep -i 1f91
 ```
 
 结果如下：
