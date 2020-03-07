@@ -1,3 +1,11 @@
+## Andorid 打开 Url Scheme协议链接
+
+```shell
+adb shell am start -a android.intent.action.VIEW -d "snssdk1128://user/profile/3733569708763603"
+```
+
+
+
 ## Android将用户安装证书改为系统证书
 
 ```shell
